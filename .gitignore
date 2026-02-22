@@ -1,5 +1,4 @@
 # Environments
-.env
 .venv
 venv/
 env/
@@ -37,9 +36,14 @@ htmlcov/
 
 # IDEs
 .idea/
-.vscode/
 *.swp
 *.swo
 
 # Project specific
 ml/models/*.joblib
+branch_structure.json
+temp_auto_push.bat
+temp_interactive_push.bat
+.gitignore
+config.bat
+node_modules
