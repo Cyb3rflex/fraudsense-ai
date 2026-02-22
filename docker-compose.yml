@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fraudsense_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - LOG_LEVEL=INFO
+    volumes:
+      - "./ml/models:/app/ml/models"
+    # Wait for models to be mounted/available
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    
+  # Optional: To add a redis cache later for Rate Limiting / Feature store simulation
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"

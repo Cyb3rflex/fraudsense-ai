@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FraudSense AI Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-glow: rgba(56, 189, 248, 0.4);
+
+            --risk-low: #10b981;
+            --risk-low-bg: rgba(16, 185, 129, 0.1);
+            --risk-med: #f59e0b;
+            --risk-med-bg: rgba(245, 158, 11, 0.1);
+            --risk-high: #ef4444;
+            --risk-high-bg: rgba(239, 68, 68, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(30, 64, 175, 0.3) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(88, 28, 135, 0.3) 0px, transparent 50%);
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+
+        h1,
+        h2 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input,
+        select {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        button {
+            background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(56, 189, 248, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-ring {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .status-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0%, rgba(255, 255, 255, 0.2) 100%);
+            animation: spin 3s linear infinite;
+            display: none;
+        }
+
+        .loading .status-ring::before {
+            display: block;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .risk-badge {
+            padding: 0.5rem 1.5rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .show-result .risk-badge {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            width: 100%;
+            margin-top: 1rem;
+            opacity: 0;
+            transition: opacity 0.5s 0.2s;
+        }
+
+        .show-result .details {
+            opacity: 1;
+        }
+
+        .detail-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 12px;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            font-family: monospace;
+            font-size: 1rem;
+            word-break: break-all;
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Input Form -->
+        <div class="glass-panel">
+            <h1>Transaction Analysis</h1>
+            <p class="subtitle">Enter transaction details to run real-time inference via FraudSense AI.</p>
+
+            <form id="predictForm">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Amount (USD)</label>
+                        <input type="number" id="amount" step="0.01" value="850.50" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="merchant_category">
+                            <option value="electronics">Electronics</option>
+                            <option value="retail">Retail</option>
+                            <option value="travel">Travel</option>
+                            <option value="food">Food</option>
+                            <option value="gaming">Gaming</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Country (ISO)</label>
+                        <input type="text" id="location_country" value="US" maxlength="2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>24h Velocity</label>
+                        <input type="number" id="velocity_24h" value="5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Secs Since Last Txn</label>
+                        <input type="number" id="time_since_last_txn" value="30.5" required>
+                    </div>
+
+                    <div class="form-group full-width" style="display: none;">
+                        <!-- Hidden defaults for demo simplicity -->
+                        <input type="text" id="transaction_id" value="txn_web_001">
+                        <input type="text" id="user_id" value="user_demo">
+                        <input type="text" id="device_id" value="dev_demo">
+                        <input type="text" id="ip_address" value="192.168.1.100">
+                    </div>
+                </div>
+
+                <button type="submit">Analyze Risk Score</button>
+            </form>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="glass-panel result-panel" id="resultPanel">
+            <h2>AI Assessment</h2>
+            <p class="subtitle">Awaiting transaction...</p>
+
+            <div class="status-ring" id="statusRing"
+                style="border: 4px solid var(--border-color); color: var(--text-muted);">
+                <span>--%</span>
+            </div>
+
+            <div class="risk-badge" id="riskBadge">Pending</div>
+
+            <div class="details">
+                <div class="detail-item">
+                    <div class="detail-label">TRANSACTION ID</div>
+                    <div class="detail-value" id="resTxnId">----</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">MODEL</div>
+                    <div class="detail-value">XGBoost.v1</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const panel = document.getElementById('resultPanel');
+            const ring = document.getElementById('statusRing');
+            const badge = document.getElementById('riskBadge');
+
+            // Loading state
+            panel.classList.remove('show-result');
+            panel.classList.add('loading');
+            ring.style.borderColor = 'var(--text-muted)';
+            ring.style.boxShadow = 'none';
+            ring.querySelector('span').innerText = '...';
+
+            // Generate random transaction ID for demo
+            const txnId = 'txn_' + Math.random().toString(36).substring(2, 9);
+            document.getElementById('transaction_id').value = txnId;
+
+            const payload = {
+                transaction_id: txnId,
+                user_id: document.getElementById('user_id').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                merchant_category: document.getElementById('merchant_category').value,
+                device_id: document.getElementById('device_id').value,
+                ip_address: document.getElementById('ip_address').value,
+                location_country: document.getElementById('location_country').value.toUpperCase(),
+                time_since_last_txn: parseFloat(document.getElementById('time_since_last_txn').value),
+                velocity_24h: parseInt(document.getElementById('velocity_24h').value)
+            };
+
+            try {
+                // To support local testing (direct file open, or live-server) and API hosted
+                let baseUrl = '';
+                if (window.location.protocol === 'file:') {
+                    baseUrl = 'http://localhost:8000';
+                } else if ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '8000') {
+                    baseUrl = 'http://localhost:8000';
+                }
+
+                const response = await fetch(baseUrl + '/api/v1/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('API Error');
+                const data = await response.json();
+
+                // Fake a slight delay for dramatic effect
+                setTimeout(() => {
+                    panel.classList.remove('loading');
+                    panel.classList.add('show-result');
+
+                    const prob = (data.fraud_probability * 100).toFixed(1);
+                    ring.querySelector('span').innerText = `${prob}%`;
+                    document.getElementById('resTxnId').innerText = data.transaction_id;
+
+                    badge.innerText = `${data.risk_level} RISK`;
+
+                    // Apply colors based on risk
+                    if (data.risk_level === 'low') {
+                        ring.style.borderColor = 'var(--risk-low)';
+                        ring.style.boxShadow = `0 0 30px var(--risk-low-bg)`;
+                        ring.style.color = 'var(--risk-low)';
+                        badge.style.background = 'var(--risk-low-bg)';
+                        badge.style.color = 'var(--risk-low)';
+                        badge.style.border = `1px solid var(--risk-low)`;
+                    } else if (data.risk_level === 'medium') {
+                        ring.style.borderColor = 'var(--risk-med)';
+                        ring.style.boxShadow = `0 0 30px var(--risk-med-bg)`;
+                        ring.style.color = 'var(--risk-med)';
+                        badge.style.background = 'var(--risk-med-bg)';
+                        badge.style.color = 'var(--risk-med)';
+                        badge.style.border = `1px solid var(--risk-med)`;
+                    } else {
+                        ring.style.borderColor = 'var(--risk-high)';
+                        ring.style.boxShadow = `0 0 30px var(--risk-high-bg)`;
+                        ring.style.color = 'var(--risk-high)';
+                        badge.style.background = 'var(--risk-high-bg)';
+                        badge.style.color = 'var(--risk-high)';
+                        badge.style.border = `1px solid var(--risk-high)`;
+                    }
+                }, 600);
+
+            } catch (err) {
+                console.error(err);
+                panel.classList.remove('loading');
+                ring.querySelector('span').innerText = 'ERR';
+                alert('Connection to API failed. Make sure the backend is running.');
+            }
+        });
+    </script>
+</body>
+
+</html>
